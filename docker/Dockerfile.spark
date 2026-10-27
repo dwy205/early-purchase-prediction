@@ -1,0 +1,11 @@
+# Một image dùng cho Spark master, worker và client (spark-submit / producer).
+FROM eclipse-temurin:17-jre-jammy
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip procps curl \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt /tmp/requirements.txt
+RUN pip3 install --no-cache-dir -r /tmp/requirements.txt
+ENV SPARK_HOME=/usr/local/lib/python3.10/dist-packages/pyspark \
+    PYSPARK_PYTHON=python3 \
+    PYTHONWARNINGS=ignore::FutureWarning
+ENV PATH=$SPARK_HOME/bin:$PATH
+WORKDIR /app

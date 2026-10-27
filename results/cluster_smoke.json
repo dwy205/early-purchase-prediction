@@ -1,0 +1,29 @@
+{
+  "cluster": "docker compose: HDFS 1 namenode + 1 datanode, Spark standalone 1 master + 2 worker x 2 core/3 GB, Kafka 1 broker; host 4 vCPU",
+  "ingest_s": {
+    "clicks": 50.2,
+    "buys": 4.0
+  },
+  "hdfs_lake_size": "1.2 GB (3.7 GB incl. replication accounting)",
+  "features_k3_total_s": 226,
+  "train_gbt_k3": {
+    "auc_roc": 0.6995,
+    "auc_pr": 0.1728,
+    "f1": 0.2481,
+    "lift_top5pct": 2.68,
+    "fit_s": 118.55
+  },
+  "stream_2h_peak_60x": {
+    "events": 35307,
+    "sessions_scored": 4569,
+    "auc_roc": 0.6532,
+    "auc_pr": 0.1477,
+    "alert_precision": 0.174,
+    "alert_recall": 0.2649,
+    "latency_ms_p50_p95_p99": [
+      5112,
+      11584,
+      13220
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+data/
+__pycache__/
+*.pyc
+spark-warehouse/
+metastore_db/
+derby.log
+docker/.sandbox-ca.crt
+docker/.Dockerfile.sandbox
+docker/.compose.sandbox.yml

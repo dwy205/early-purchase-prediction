@@ -1,0 +1,198 @@
+{
+  "n_sessions": 1466265,
+  "pca": {
+    "explained_variance": [
+      0.2404,
+      0.1375,
+      0.1231,
+      0.0946,
+      0.0654,
+      0.0412,
+      0.0393,
+      0.0343,
+      0.0322,
+      0.0311,
+      0.0279,
+      0.0255,
+      0.0178,
+      0.0164,
+      0.0151,
+      0.0145,
+      0.0105,
+      0.0083,
+      0.0061,
+      0.0055,
+      0.005,
+      0.0039,
+      0.002,
+      0.0013,
+      0.0012,
+      0.0001,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "n_components_90pct": 13,
+    "top_loadings_pc1": [
+      [
+        "item_trend_mean",
+        0.345
+      ],
+      [
+        "frac_unseen_items",
+        0.314
+      ],
+      [
+        "item_clicks_prevday_mean",
+        0.303
+      ],
+      [
+        "frac_special",
+        0.292
+      ],
+      [
+        "item_pop_mean",
+        -0.29
+      ],
+      [
+        "item_clicks_prevday_max",
+        0.29
+      ]
+    ],
+    "top_loadings_pc2": [
+      [
+        "max_gap_s",
+        -0.461
+      ],
+      [
+        "duration_s",
+        -0.457
+      ],
+      [
+        "mean_gap_s",
+        -0.457
+      ],
+      [
+        "std_gap_s",
+        -0.407
+      ],
+      [
+        "last_gap_s",
+        -0.368
+      ],
+      [
+        "item_clicks_prevday_max",
+        -0.08
+      ]
+    ]
+  },
+  "kmeans_sweep": [
+    {
+      "k": 2,
+      "silhouette": 0.3168,
+      "wssse": 4518835.450705614
+    },
+    {
+      "k": 3,
+      "silhouette": 0.2462,
+      "wssse": 4081629.4662062977
+    },
+    {
+      "k": 4,
+      "silhouette": 0.2242,
+      "wssse": 3797513.592887307
+    },
+    {
+      "k": 5,
+      "silhouette": 0.2177,
+      "wssse": 3646962.4568682075
+    },
+    {
+      "k": 6,
+      "silhouette": 0.2026,
+      "wssse": 3418619.9599841274
+    },
+    {
+      "k": 7,
+      "silhouette": 0.2051,
+      "wssse": 3241994.099005569
+    },
+    {
+      "k": 8,
+      "silhouette": 0.2153,
+      "wssse": 3126399.721898144
+    },
+    {
+      "k": 9,
+      "silhouette": 0.2179,
+      "wssse": 3025898.618093186
+    },
+    {
+      "k": 10,
+      "silhouette": 0.2127,
+      "wssse": 2971240.785296711
+    }
+  ],
+  "kmeans_k": 4,
+  "clusters": [
+    {
+      "prediction": 0,
+      "n": 185675,
+      "buy_rate": 0.1374,
+      "duration_s": 4.9925,
+      "n_items": 2.6459,
+      "revisit_ratio": 0.118,
+      "frac_special": 0.4541,
+      "item_cvr_mean": 0.0707,
+      "item_clicks_prevday_max": 4.4821,
+      "start_hour": 13.3721,
+      "share": 0.1266
+    },
+    {
+      "prediction": 3,
+      "n": 408043,
+      "buy_rate": 0.0975,
+      "duration_s": 4.8483,
+      "n_items": 2.5695,
+      "revisit_ratio": 0.1435,
+      "frac_special": 0.968,
+      "item_cvr_mean": 0.0561,
+      "item_clicks_prevday_max": 6.8516,
+      "start_hour": 12.9885,
+      "share": 0.2783
+    },
+    {
+      "prediction": 2,
+      "n": 455581,
+      "buy_rate": 0.074,
+      "duration_s": 5.4775,
+      "n_items": 2.7859,
+      "revisit_ratio": 0.0714,
+      "frac_special": 0.8745,
+      "item_cvr_mean": 0.043,
+      "item_clicks_prevday_max": 6.2804,
+      "start_hour": 13.0191,
+      "share": 0.3107
+    },
+    {
+      "prediction": 1,
+      "n": 416966,
+      "buy_rate": 0.0587,
+      "duration_s": 5.2111,
+      "n_items": 2.4247,
+      "revisit_ratio": 0.1918,
+      "frac_special": 0.159,
+      "item_cvr_mean": 0.0245,
+      "item_clicks_prevday_max": 3.2073,
+      "start_hour": 13.685,
+      "share": 0.2844
+    }
+  ],
+  "timings_s": {
+    "pca": 11.78,
+    "kmeans_sweep": 59.82,
+    "kmeans_full": 29.61
+  }
+}

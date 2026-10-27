@@ -1,0 +1,97 @@
+{
+  "summary": {
+    "history_buy_rate": 0.05750456798032731,
+    "k=1": {
+      "test": {
+        "n": 1539404,
+        "pos_rate": 0.0527
+      },
+      "train": {
+        "n": 3257044,
+        "pos_rate": 0.053
+      }
+    },
+    "k=2": {
+      "test": {
+        "n": 1193399,
+        "pos_rate": 0.0616
+      },
+      "train": {
+        "n": 2659551,
+        "pos_rate": 0.0594
+      }
+    },
+    "k=3": {
+      "test": {
+        "n": 677976,
+        "pos_rate": 0.0866
+      },
+      "train": {
+        "n": 1466265,
+        "pos_rate": 0.0842
+      }
+    },
+    "k=5": {
+      "test": {
+        "n": 301049,
+        "pos_rate": 0.1313
+      },
+      "train": {
+        "n": 615278,
+        "pos_rate": 0.1311
+      }
+    },
+    "k=10": {
+      "test": {
+        "n": 75668,
+        "pos_rate": 0.2184
+      },
+      "train": {
+        "n": 143113,
+        "pos_rate": 0.2187
+      }
+    }
+  },
+  "timings_s": {
+    "item_cat_stats": 29.22,
+    "enrich_clicks": 103.53,
+    "features_k1": 57.28,
+    "features_k2": 59.36,
+    "features_k3": 44.48,
+    "features_k5": 31.29,
+    "features_k10": 15.17
+  },
+  "features": [
+    "duration_s",
+    "mean_gap_s",
+    "max_gap_s",
+    "std_gap_s",
+    "last_gap_s",
+    "n_items",
+    "n_cats",
+    "revisit_ratio",
+    "max_item_repeat",
+    "frac_special",
+    "frac_missing",
+    "frac_category",
+    "frac_brand",
+    "start_hour",
+    "start_dow",
+    "is_weekend",
+    "item_pop_mean",
+    "item_pop_max",
+    "last_item_pop",
+    "item_cvr_mean",
+    "item_cvr_max",
+    "last_item_cvr",
+    "cat_cvr_mean",
+    "item_price_mean",
+    "frac_unseen_items",
+    "item_sess_cvr_mean",
+    "item_sess_cvr_max",
+    "item_clicks_prevday_mean",
+    "item_clicks_prevday_max",
+    "item_buys_prevday_max",
+    "item_trend_mean"
+  ]
+}

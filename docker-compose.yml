@@ -1,0 +1,83 @@
+# Cụm Big Data thu nhỏ cho BTL: HDFS (1 namenode + 1 datanode), Spark standalone
+# (1 master + 2 worker), Kafka 1 node (KRaft) và 1 container client để chạy pipeline.
+#   docker compose up -d --build
+#   docker compose exec client bash scripts/run_cluster.sh
+x-spark: &spark
+  build: { context: ., dockerfile: docker/Dockerfile.spark }
+  image: btl-spark:4.0.1
+  volumes: [ ".:/app" ]
+  environment: &spark-env
+    SPARK_NO_DAEMONIZE: "true"
+
+services:
+  namenode:
+    image: apache/hadoop:3.4.1
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    env_file: docker/hadoop.env
+    environment:
+      ENSURE_NAMENODE_DIR: /tmp/hadoop-root/dfs/name
+    ports: ["9870:9870"]          # Web UI HDFS
+
+  datanode:
+    image: apache/hadoop:3.4.1
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    env_file: docker/hadoop.env
+    depends_on: [namenode]
+
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_NUM_PARTITIONS: 4
+
+  kafka-init:                     # tạo topic trước khi job streaming khởi động
+    image: apache/kafka:3.9.1
+    depends_on: [kafka]
+    restart: on-failure
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        for t in events predictions; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic $$t --partitions 4 --replication-factor 1 || exit 1
+        done
+
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    command: ["spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    ports: ["8080:8080"]          # Web UI Spark master
+
+  spark-worker-1: &worker
+    <<: *spark
+    command: ["spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077",
+              "--cores", "2", "--memory", "3g"]
+    depends_on: [spark-master]
+
+  spark-worker-2: *worker
+
+  client:
+    <<: *spark
+    hostname: client
+    command: ["sleep", "infinity"]
+    environment:
+      <<: *spark-env
+      SPARK_MASTER: spark://spark-master:7077
+      DATA_DIR: hdfs://namenode:8020/yoochoose
+      RAW_DIR: file:///app/data/raw
+      KAFKA_BOOTSTRAP: kafka:9092
+      DRIVER_MEMORY: 2g
+    ports: ["4040:4040"]          # Web UI của ứng dụng Spark đang chạy
+    depends_on: [spark-master, namenode, kafka]
