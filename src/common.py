@@ -1,7 +1,7 @@
 """Cấu hình dùng chung: SparkSession, đường dẫn dữ liệu, schema, các mốc thời gian.
 
 Mọi đường dẫn đều đọc từ biến môi trường để cùng một code chạy được
-trên máy cá nhân (file://) lẫn trên cụm Hadoop (hdfs://namenode:9000/...).
+trên máy cá nhân (file://) lẫn trên cụm Hadoop (hdfs://namenode:8020/...).
 """
 import json
 import os
@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from pyspark.sql import SparkSession
 from pyspark.sql import types as T
 
-DATA_DIR = os.environ.get("DATA_DIR", "data")            # có thể là hdfs://namenode:9000/yoochoose
+DATA_DIR = os.environ.get("DATA_DIR", "data")            # có thể là hdfs://namenode:8020/yoochoose
 RAW_DIR = os.environ.get("RAW_DIR", f"{DATA_DIR}/raw")
 LAKE_DIR = os.environ.get("LAKE_DIR", f"{DATA_DIR}/lake")  # Parquet sau khi ingest
 RESULTS_DIR = os.environ.get("RESULTS_DIR", "results")     # luôn là thư mục local (biểu đồ, json)

@@ -111,8 +111,8 @@ Xem đầy đủ trong `results/` (json + biểu đồ). Kết quả trên tập
 | 10 | 21,8% | 0,655 | 0,681 | **0,697** | 0,357 | 2,00 |
 
 - **Streaming** (k = 3, phát lại 4 giờ cao điểm ngày 01/09 nhanh gấp 60 lần, ~290 sự kiện/s): AUC-ROC 0,66,
-  độ trễ từ click thứ 3 tới dự đoán p50 2,4 s, p95 5,3 s. Tua 300 lần (~1.180 sự kiện/s) thì hệ thống bị tụt lại
-  trên máy 4 vCPU.
+  độ trễ đầu-cuối từ click thứ 3 tới khi micro-batch xử lý xong p50 4,4 s, p95 6,7 s. Tua 300 lần (~1.180 sự kiện/s)
+  thì thời gian xử lý vượt chu kỳ trigger, p50 tăng lên 10,9 s trên máy 4 vCPU.
 - **Sketch** (5,28 triệu click tháng 9): Count-Min 212 KB sai 0,5% với 100 item hot nhất; HyperLogLog 4 KB sai
   dưới 1% khi đếm 1,54 triệu phiên; Bloom filter 59 KB đạt đúng tỉ lệ sai dương 1% như thiết kế.
 - **PCA + K-means**: 13/31 thành phần giữ 90% phương sai; 4 cụm hành vi có tỉ lệ mua từ 5,9% tới 13,7%.

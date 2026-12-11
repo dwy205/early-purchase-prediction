@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from functools import reduce
 
 import pandas as pd
@@ -45,7 +46,7 @@ EVENT_SCHEMA = T.StructType([
 STATE_SCHEMA = T.StructType([
     T.StructField("clicks_json", T.StringType()),   # các click đã gắn thống kê, dạng JSON
     T.StructField("buy_t", T.DoubleType()),         # thời điểm mua đầu tiên (-1 nếu chưa)
-    T.StructField("ingest_t", T.DoubleType()),      # thời điểm Kafka nhận sự kiện mới nhất
+    T.StructField("ingest_t", T.DoubleType()),      # (giữ cho tương thích schema state, không còn dùng để đo độ trễ)
     T.StructField("last_t", T.DoubleType()),        # event-time của sự kiện mới nhất (để tính timeout)
     T.StructField("done", T.BooleanType()),         # đã dự đoán (hoặc đã mua trước k click)
 ])
@@ -82,16 +83,18 @@ def make_state_fn(k: int):
                 first = float(t[is_buy].min())
                 buy_t = first if buy_t < 0 else min(buy_t, first)
             if not done and not is_buy.all():
-                cols = [pdf[c].tolist() for c in CLICK_COLS]
+                # mỗi click lưu thêm thời điểm Kafka nhận nó (phần tử cuối) để đo độ trễ từ đúng click thứ k
+                cols = [pdf[c].tolist() for c in CLICK_COLS + ["ingest_t"]]
                 clicks.extend(list(r) for r, b in zip(zip(*cols), is_buy) if not b)
 
         out = None
         if not done:
             pre = [c for c in clicks if buy_t < 0 or c[0] < buy_t]   # c[0] = t
             if len(pre) >= k:
-                kth_t = sorted(c[0] for c in pre)[k - 1]
-                out = {"session_id": key[0], "kth_click_ts": pd.to_datetime(kth_t, unit="s"),
-                       "ingest_ts": pd.to_datetime(ingest_t, unit="s"), **session_features_rows(pre, k)}
+                kth = sorted(pre, key=lambda c: (c[0], c[1]))[k - 1]   # cùng thứ tự với online_features
+                out = {"session_id": key[0], "kth_click_ts": pd.to_datetime(kth[0], unit="s"),
+                       # thời điểm Kafka nhận click thứ k (không phải sự kiện mới nhất của phiên)
+                       "ingest_ts": pd.to_datetime(kth[-1], unit="s"), **session_features_rows(pre, k)}
                 done = True
             elif buy_t >= 0:
                 done = True                          # đã mua trước khi đủ k click: không dự đoán nữa
@@ -171,8 +174,14 @@ def main():
     )
 
     def write_predictions(batch, batch_id):
-        batch = batch.withColumn("predicted_at", F.current_timestamp()).withColumn(
-            "latency_ms", (F.unix_millis("predicted_at") - F.unix_millis("ingest_ts")).cast("long")).cache()
+        # Ép tính xong micro-batch (hàm trạng thái + GBT) TRƯỚC khi lấy giờ hoàn tất. Không dùng
+        # F.current_timestamp(): Spark chốt giá trị đó lúc lập kế hoạch truy vấn, tức trước khi xử lý,
+        # nên độ trễ sẽ bị đo thiếu đúng bằng thời gian xử lý micro-batch.
+        base = batch.cache()
+        base.count()
+        done_ms = int(time.time() * 1000)
+        batch = base.withColumn("predicted_at", F.timestamp_millis(F.lit(done_ms))).withColumn(
+            "latency_ms", (F.lit(done_ms) - F.unix_millis("ingest_ts")).cast("long"))
         batch.write.mode("append").parquet(f"{STREAM_DIR}/predictions")
         (batch.select(F.col("session_id").cast("string").alias("key"),
                       F.to_json(F.struct("session_id", "p", "alert", "kth_click_ts", "latency_ms")).alias("value"))
@@ -182,7 +191,7 @@ def main():
         if n:
             alerts = batch.filter("alert").count()
             print(f"[predictions] batch {batch_id}: {n} sessions scored, {alerts} alerts")
-        batch.unpersist()
+        base.unpersist()
 
     q1 = (scored.writeStream.foreachBatch(write_predictions).trigger(processingTime=args.trigger)
           .option("checkpointLocation", f"{STREAM_DIR}/_chk/predictions").start())

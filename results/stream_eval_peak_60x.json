@@ -7,9 +7,9 @@
   "alert_precision": 0.1913,
   "alert_recall": 0.274,
   "latency_ms_p50_p95_p99": [
-    2423.0,
-    5339.0,
-    5925.0
+    4404.0,
+    6696.0,
+    7082.0
   ],
   "window_stats_rows": 22
 }

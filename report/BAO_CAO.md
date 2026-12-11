@@ -278,18 +278,22 @@ Hai kịch bản phát lại dữ liệu ngày 01/09/2014 (chưa từng dùng đ
 
 | Kịch bản | Tốc độ phát | Sự kiện | Phiên được chấm | AUC-ROC | AUC-PR | Precision cảnh báo | Recall cảnh báo | Độ trễ p50 / p95 / p99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Giờ cao điểm 12h–16h, tua 60 lần | ~290 sự kiện/s | 68.854 | 8,688 | 0,660 | 0,170 | 0,191 | 0,274 | 2,4 / 5,3 / 5,9 s |
-| Cả ngày, tua 300 lần | ~1.180 sự kiện/s | 340.218 | 43,003 | 0,685 | 0,173 | 0,197 | 0,262 | 13,6 / 47,3 / 53,6 s |
+| Giờ cao điểm 12h–16h, tua 60 lần | ~290 sự kiện/s | 68.854 | 8,688 | 0,660 | 0,170 | 0,191 | 0,274 | 4,4 / 6,7 / 7,1 s |
+| Cả ngày, tua 300 lần | ~1.180 sự kiện/s | 340.218 | 43,003 | 0,685 | 0,173 | 0,197 | 0,262 | 10,9 / 19,4 / 22,2 s |
 
-Độ trễ = thời điểm có dự đoán − thời điểm click thứ 3 vào Kafka.
+Độ trễ đầu-cuối = thời điểm micro-batch chứa dự đoán xử lý xong (hàm trạng thái + GBT) − thời điểm Kafka nhận click thứ 3,
+gồm cả thời gian chờ trigger (0–5 s) lẫn thời gian xử lý. Thời gian xử lý micro-batch (trung vị / max): 2,3 / 4,0 s ở 60×, 5,7 / 12,3 s ở 300×.
 
 - **Chất lượng online khớp offline**: AUC-ROC 0,66–0,68, AUC-PR ~0,17 tương đương kết quả batch ở k = 3
   (0,70 / 0,17). Kịch bản giờ cao điểm thấp hơn một chút vì các phiên bắt đầu trước 12h bị thiếu click đầu.
 - Cảnh báo (p ≥ ngưỡng 0,35): cứ 5 cảnh báo có 1 phiên mua thật (gấp ~2 lần tỉ lệ nền 9,5%), bắt được 26–27% số phiên mua.
-- **Độ trễ**: ở 290 sự kiện/s (gấp ~60 lần lưu lượng thật trung bình của cửa hàng), mỗi micro-batch ~3,5 s và
-  95% dự đoán có trong 5,3 s. Ở 1.180 sự kiện/s hệ thống bị tụt lại (micro-batch kéo dài tới ~60 s), độ trễ
-  p50 tăng lên 13,6 s: thông lượng tối đa của truy vấn có trạng thái trên 4 vCPU dùng chung với Kafka
-  và producer vào khoảng 1.300–1.500 sự kiện/s.
+- **Độ trễ**: ở 290 sự kiện/s (gấp 60 lần lưu lượng thật của khung giờ cao điểm, ~4,8 sự kiện/s), micro-batch
+  xử lý xong trong 2,3 s (trung vị), nhỏ hơn chu kỳ trigger 5 s nên hệ thống theo kịp; 95% dự đoán có trong 6,7 s.
+  Ở 1.180 sự kiện/s thời gian xử lý (trung vị 5,7 s) vượt chu kỳ trigger, dữ liệu dồn sang micro-batch sau, độ trễ
+  p50 tăng lên 10,9 s: truy vấn có trạng thái trên 4 vCPU dùng chung với Kafka và producer đã chạm ngưỡng
+  thông lượng, khoảng 1.200–1.400 sự kiện/s.
+- **Cách đo**: giờ hoàn tất lấy sau khi micro-batch đã tính xong (`cache()` + `count()`), không dùng
+  `current_timestamp()` vì Spark chốt giá trị này lúc lập kế hoạch truy vấn, trước khi xử lý.
 - Điểm nghẽn là hàm trạng thái viết bằng Python (chuyển Arrow ↔ pandas cho từng phiên). Đã tối ưu bằng cách
   lưu state dạng list và tính đặc trưng bằng numpy thuần (nhanh gấp ~3 lần bản pandas ban đầu). Hướng mở rộng:
   thêm worker (state được phân vùng theo session_id nên mở rộng ngang được), tăng partition Kafka, hoặc viết
@@ -307,12 +311,11 @@ Toàn bộ pipeline được chạy lại trên cụm `docker-compose.yml` (1 na
 | --- | --- |
 | Ingest 33 triệu click lên HDFS | 50 s (Parquet 1,2 GB trên HDFS) |
 | Đặc trưng k = 3 (gồm thống kê item, làm giàu click) | 226 s |
-| Huấn luyện GBT k = 3 | 119 s, AUC-ROC 0,700, AUC-PR 0,173 (trùng kết quả chạy local) |
-| Streaming 2 giờ cao điểm, tua 60 lần | 4.569 phiên được chấm, AUC-ROC 0,65, độ trễ p50 5,1 s, p95 11,6 s |
+| Huấn luyện GBT k = 3 | 119 s, AUC-ROC 0,700, AUC-PR 0,173 (xấp xỉ kết quả chạy local) |
+| Streaming 2 giờ cao điểm, tua 60 lần | 4.569 phiên được chấm, AUC-ROC 0,65, AUC-PR 0,15 |
 
-Cả cụm chạy trên cùng một máy 4 vCPU nên độ trễ cao hơn chạy local (thêm chi phí mạng giữa các
-container và lập lịch của Spark standalone); mục đích là chứng minh hệ thống chạy phân tán đúng trên HDFS
-và Spark cluster, còn hiệu năng thật cần nhiều máy vật lý.
+Cả cụm chạy trên cùng một máy 4 vCPU nên mục đích là chứng minh hệ thống chạy phân tán đúng trên HDFS
+và Spark cluster, không phải đo hiệu năng; độ trễ được báo cáo ở phần streaming chạy local.
 
 ---
 

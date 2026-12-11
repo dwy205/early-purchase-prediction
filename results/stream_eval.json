@@ -1,15 +1,15 @@
 {
-  "sessions_scored": 8688,
-  "pos_rate": 0.0958,
-  "auc_roc": 0.6603,
-  "auc_pr": 0.1696,
-  "alerts": 1192,
-  "alert_precision": 0.1913,
-  "alert_recall": 0.274,
+  "sessions_scored": 43003,
+  "pos_rate": 0.0926,
+  "auc_roc": 0.6847,
+  "auc_pr": 0.1729,
+  "alerts": 5297,
+  "alert_precision": 0.1967,
+  "alert_recall": 0.2617,
   "latency_ms_p50_p95_p99": [
-    2423.0,
-    5339.0,
-    5925.0
+    10943.0,
+    19400.0,
+    22219.0
   ],
-  "window_stats_rows": 22
+  "window_stats_rows": 142
 }

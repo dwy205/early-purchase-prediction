@@ -1,7 +1,7 @@
 # Cụm Big Data thu nhỏ cho BTL: HDFS (1 namenode + 1 datanode), Spark standalone
 # (1 master + 2 worker), Kafka 1 node (KRaft) và 1 container client để chạy pipeline.
 #   docker compose up -d --build
-#   docker compose exec client bash scripts/run_cluster.sh
+#   docker compose exec client bash scripts/run_batch.sh  (rồi scripts/run_stream_demo.sh)
 x-spark: &spark
   build: { context: ., dockerfile: docker/Dockerfile.spark }
   image: btl-spark:4.0.1
