@@ -23,19 +23,6 @@ Spark Structured Streaming để chấm điểm từng phiên đang diễn ra.
                          └────────────────────────── TẦNG TỐC ĐỘ ───────────────────────────────────┘
 ```
 
-## Liên hệ với đề cương môn học
-
-| Chương | Nội dung trong đề cương | Thể hiện trong BTL |
-| --- | --- | --- |
-| 1, 13 | Big Data, kiến trúc Lambda/Kappa | Kiến trúc Lambda: batch view (HDFS) + speed layer (Kafka/Spark Streaming) |
-| 3 | Giảm chiều (PCA) | `src/segmentation.py`: PCA trên 31 đặc trưng phiên |
-| 5 | Dữ liệu dòng, publish/subscribe, cửa sổ | Kafka topic `events`/`predictions`, tumbling window 10 phút, watermark |
-| 6 | Sampling, Bloom filter, Count-Min sketch, đếm phần tử phân biệt | `src/sketches.py` tự cài đặt, `src/sketch_benchmark.py` đo sai số theo bộ nhớ, dùng trực tiếp trong stream |
-| 7 | Kafka, Spark Streaming | `streaming/producer.py`, `streaming/stream_job.py` |
-| 8 | MapReduce, Hadoop/HDFS, Spark | Toàn bộ tầng batch chạy trên Spark, dữ liệu trên HDFS (docker-compose) |
-| 9 | Gom cụm (K-means) | `src/segmentation.py`: K-means phân nhóm hành vi phiên |
-| 12 | Trực quan hoá | `results/figures/*.png` |
-
 ## Cấu trúc thư mục
 
 ```
