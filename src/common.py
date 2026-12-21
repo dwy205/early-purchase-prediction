@@ -19,7 +19,8 @@ RESULTS_DIR = os.environ.get("RESULTS_DIR", "results")     # luôn là thư mụ
 MODELS_DIR = os.environ.get("MODELS_DIR", f"{DATA_DIR}/models")
 
 # Các prefix k (số click đầu tiên mô hình được thấy) dùng trong thực nghiệm.
-PREFIXES = [int(k) for k in os.environ.get("PREFIXES", "1,2,3,5,10").split(",")]
+# "all" = toàn bộ click trước lượt mua (thí nghiệm so sánh với công trình dùng cả phiên).
+PREFIXES = [k if k == "all" else int(k) for k in os.environ.get("PREFIXES", "1,2,3,5,10").split(",")]
 
 # Chia dữ liệu theo thời gian (dữ liệu YooChoose: 01/04/2014 - 30/09/2014):
 #   - history: tháng 4-6, chỉ dùng để tính thống kê item/category (tránh rò rỉ nhãn)

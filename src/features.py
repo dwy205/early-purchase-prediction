@@ -104,7 +104,14 @@ def enrich_clicks(clicks, buys, item_stats, cat_stats, prior):
 
 
 def features_for_prefix(c, k):
-    p = c.filter((F.col("n_prebuy") >= k) & (F.col("pos") <= k))
+    """k là số nguyên (k click đầu) hoặc "all" (toàn bộ click trước lượt mua đầu tiên,
+    tức thông tin của cả phiên như các công trình offline; chỉ dùng để so sánh, không còn là dự đoán sớm)."""
+    if k == "all":
+        p = c
+        is_last = F.col("pos") == F.col("n_prebuy")
+    else:
+        p = c.filter((F.col("n_prebuy") >= k) & (F.col("pos") <= k))
+        is_last = F.col("pos") == k
     item_repeat = (
         p.groupBy("session_id", "item_id").count()
         .groupBy("session_id").agg(F.max("count").alias("max_item_repeat"))
@@ -112,11 +119,12 @@ def features_for_prefix(c, k):
     agg = p.groupBy("session_id").agg(
         F.first("label").alias("label"),
         F.first("start_ts").alias("start_ts"),
+        F.max("pos").alias("n_used"),  # = k với prefix k, = n_prebuy với "all"
         (F.max("t") - F.min("t")).alias("duration_s"),
         F.avg("gap").alias("mean_gap_s"),
         F.max("gap").alias("max_gap_s"),
         F.stddev_pop("gap").alias("std_gap_s"),
-        F.max(F.when(F.col("pos") == k, F.col("gap"))).alias("last_gap_s"),
+        F.max(F.when(is_last, F.col("gap"))).alias("last_gap_s"),
         F.countDistinct("item_id").alias("n_items"),
         F.countDistinct("category").alias("n_cats"),
         F.avg((F.col("cat_type") == "special").cast("double")).alias("frac_special"),
@@ -125,10 +133,10 @@ def features_for_prefix(c, k):
         F.avg((F.col("cat_type") == "brand").cast("double")).alias("frac_brand"),
         F.avg("item_pop").alias("item_pop_mean"),
         F.max("item_pop").alias("item_pop_max"),
-        F.max(F.when(F.col("pos") == k, F.col("item_pop"))).alias("last_item_pop"),
+        F.max(F.when(is_last, F.col("item_pop"))).alias("last_item_pop"),
         F.avg("item_cvr").alias("item_cvr_mean"),
         F.max("item_cvr").alias("item_cvr_max"),
-        F.max(F.when(F.col("pos") == k, F.col("item_cvr"))).alias("last_item_cvr"),
+        F.max(F.when(is_last, F.col("item_cvr"))).alias("last_item_cvr"),
         F.avg("cat_cvr").alias("cat_cvr_mean"),
         F.avg("item_price").alias("item_price_mean"),
         F.avg("unseen").alias("frac_unseen_items"),
@@ -141,7 +149,7 @@ def features_for_prefix(c, k):
     )
     return (
         agg.join(item_repeat, "session_id")
-        .withColumn("revisit_ratio", 1 - F.col("n_items") / F.lit(k))
+        .withColumn("revisit_ratio", 1 - F.col("n_items") / F.col("n_used"))
         .withColumn("start_hour", F.hour("start_ts"))
         .withColumn("start_dow", F.dayofweek("start_ts"))
         .withColumn("is_weekend", F.col("start_dow").isin(1, 7).cast("int"))
