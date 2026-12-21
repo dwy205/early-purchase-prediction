@@ -104,6 +104,12 @@ Xem đầy đủ trong `results/` (json + biểu đồ). Kết quả trên tập
   dưới 1% khi đếm 1,54 triệu phiên; Bloom filter 59 KB đạt đúng tỉ lệ sai dương 1% như thiết kế.
 - **PCA + K-means**: 13/31 thành phần giữ 90% phương sai; 4 cụm hành vi có tỉ lệ mua từ 5,9% tới 13,7%.
 - **Mở rộng**: trên toàn bộ dữ liệu, 4 core nhanh gấp 1,96 lần 1 core.
+- **So sánh cùng điều kiện với công trình gần đây** (`src/sota_experiments.py`, `results/sota_comparison.json`):
+  trên test cân bằng 1:1, GBT k = 3 đạt F1 0,697 (accuracy 0,643); dùng toàn bộ click trước lượt mua,
+  GBT đạt AUC-ROC 0,802, F1 0,743 (accuracy 0,726). Trên tập 1:1, đoán "mua" cho mọi phiên đã có F1 0,667.
+  Chạy: `PREFIXES=3,all python src/features.py && PREFIXES=3,all python src/sota_experiments.py`.
+- **Tái lập**: `python scripts/make_manifest.py` ghi `results/run_manifest.json` (SHA-256 dữ liệu, schema_v1,
+  commit, phiên bản thư viện, seed, tóm tắt latency logs).
 
 Báo cáo chi tiết: [`report/BigData_Report.pdf`](report/BigData_Report.pdf) (bản PDF đã nộp).
 
