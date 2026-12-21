@@ -1,0 +1,119 @@
+{
+  "created_utc": "2026-12-21T17:16:54+00:00",
+  "dataset": {
+    "source": "https://s3-eu-west-1.amazonaws.com/yc-rdata/yoochoose-data.7z",
+    "license": "CC BY-NC-ND 4.0",
+    "files": {
+      "yoochoose-data.7z": {
+        "sha256": "14ba7b291e106b7ab768ca84f6e276f58bf2d0d25523230623fad7f94838b82e",
+        "bytes": 287211932
+      },
+      "yoochoose-clicks.dat": {
+        "sha256": "0deaf041a4f60955928fe8430e525a1dbf38e9013c7482420973e4aa492fa762",
+        "bytes": 1486798186,
+        "lines": 33003944
+      },
+      "yoochoose-buys.dat": {
+        "sha256": "0c5c0f5084da2ff703c15d7d72298136e4243806adc3e29eccfa920ce3e24e23",
+        "bytes": 55583744,
+        "lines": 1150753
+      }
+    }
+  },
+  "schema": {
+    "version": "schema_v1",
+    "clicks": {
+      "columns": {
+        "session_id": "long",
+        "ts": "timestamp (UTC)",
+        "item_id": "long",
+        "category": "string",
+        "cat_type": "string {special, missing, category, brand}"
+      },
+      "partition_by": "month (yyyy-MM)"
+    },
+    "buys": {
+      "columns": {
+        "session_id": "long",
+        "ts": "timestamp (UTC)",
+        "item_id": "long",
+        "price": "long",
+        "quantity": "int"
+      },
+      "partition_by": "month (yyyy-MM)"
+    },
+    "split": {
+      "history": "< 2014-07-01",
+      "train": "2014-07-01 .. 2014-08-31",
+      "test": ">= 2014-09-01"
+    }
+  },
+  "code": {
+    "git_commit": "b89b1991dfeabc79b96d73e917a725f144785f11",
+    "git_dirty": false
+  },
+  "environment": {
+    "python": "3.13.18",
+    "pyspark": "4.0.1",
+    "pyarrow": "19.0.1",
+    "pandas": "2.3.3",
+    "kafka": "apache/kafka:3.9.1 (KRaft, docker-compose.yml)",
+    "hadoop": "apache/hadoop:3.4.1 (docker-compose.yml)",
+    "seed": 42
+  },
+  "streaming_latency_logs": {
+    "peak_60x": {
+      "session_latency_ms_p50_p95_p99": [
+        4404.0,
+        6696.0,
+        7082.0
+      ],
+      "sessions_scored": 8688,
+      "micro_batches": {
+        "n_non_empty": 49,
+        "input_rows": 68854,
+        "duration_ms_median_p95_max": [
+          2337,
+          3139,
+          4017
+        ]
+      }
+    },
+    "fullday_300x": {
+      "session_latency_ms_p50_p95_p99": [
+        10943.0,
+        19400.0,
+        22219.0
+      ],
+      "sessions_scored": 43003,
+      "micro_batches": {
+        "n_non_empty": 44,
+        "input_rows": 340218,
+        "duration_ms_median_p95_max": [
+          5729.0,
+          10935,
+          12345
+        ]
+      }
+    }
+  },
+  "result_files": [
+    "cluster_smoke.json",
+    "eda.json",
+    "features.json",
+    "ingest.json",
+    "metrics.json",
+    "scalability.json",
+    "segmentation.json",
+    "serving_model.json",
+    "sketches.json",
+    "sota_comparison.json",
+    "stream_eval.json",
+    "stream_eval_fullday_300x.json",
+    "stream_eval_peak_60x.json",
+    "stream_progress.json",
+    "stream_progress_fullday_300x.json",
+    "stream_progress_peak_60x.json",
+    "stream_sketch_snapshot.json"
+  ]
+}
