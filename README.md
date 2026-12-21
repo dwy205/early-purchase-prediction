@@ -105,7 +105,7 @@ Xem đầy đủ trong `results/` (json + biểu đồ). Kết quả trên tập
 - **PCA + K-means**: 13/31 thành phần giữ 90% phương sai; 4 cụm hành vi có tỉ lệ mua từ 5,9% tới 13,7%.
 - **Mở rộng**: trên toàn bộ dữ liệu, 4 core nhanh gấp 1,96 lần 1 core.
 
-Báo cáo chi tiết: [`report/BAO_CAO.md`](report/BAO_CAO.md).
+Báo cáo chi tiết: [`report/BigData_Report.pdf`](report/BigData_Report.pdf) (bản PDF đã nộp).
 
 ## Dữ liệu
 
